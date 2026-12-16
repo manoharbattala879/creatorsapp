@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   BarChart3,
   BookOpen,
@@ -10,13 +11,16 @@ import {
   Home,
   MessageCircle,
   LogOut,
+  Menu,
   MessageSquareDashed,
   Wallet,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '../../store/authStore'
 import { useBookings } from '../../store/bookingsStore'
 import { cn } from '../../lib/cn'
+import { getLenis } from '../../lib/lenis'
 
 interface Item {
   label: string
@@ -51,8 +55,88 @@ const GROUPS: { title: string; items: Item[] }[] = [
   },
 ]
 
-/** Left navigation of the creator dashboard (264px wide, sticky so it stays while the page scrolls). */
+/** Left navigation of the creator dashboard (264px wide, sticky so it stays while the page scrolls). Desktop only — see MobileNav. */
 export function Sidebar() {
+  return (
+    <aside className="sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col border-r border-line bg-[#f7f7f8] px-5 pb-4 pt-6 lg:flex">
+      <SidebarBody />
+    </aside>
+  )
+}
+
+/**
+ * Below 1024px the sidebar is hidden, so this gives a top bar with a menu button that slides the
+ * same navigation in from the left.
+ */
+export function MobileNav() {
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+
+  useEffect(() => {
+    if (!open) return
+    getLenis()?.stop()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      getLenis()?.start()
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <>
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur lg:hidden">
+        <button
+          aria-label="Open menu"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+          className="grid size-9 place-items-center rounded-lg border border-line hover:bg-soft"
+        >
+          <Menu className="size-4" />
+        </button>
+        <span className="size-5 rounded-[5px] bg-ink" />
+        <span className="text-[15px] font-semibold">Creators.app</span>
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div
+              className="absolute inset-0 bg-black/40"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onMouseDown={close}
+            />
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation"
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+              className="absolute inset-y-0 left-0 flex w-[264px] flex-col border-r border-line bg-[#f7f7f8] px-5 pb-4 pt-6 shadow-2xl"
+            >
+              <button
+                aria-label="Close menu"
+                onClick={close}
+                className="absolute right-3 top-4 grid size-7 place-items-center rounded-md text-muted hover:bg-black/[0.04] hover:text-ink"
+              >
+                <X className="size-4" />
+              </button>
+              <SidebarBody onNavigate={close} />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
+/** Everything inside the sidebar (logo, website chip, nav groups, user menu), shared by the desktop sidebar and the mobile drawer. */
+function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { profile, identifier, logout } = useAuth()
   const setSetupDone = useBookings((s) => s.setSetupDone)
   const navigate = useNavigate()
@@ -63,7 +147,7 @@ export function Sidebar() {
   const handle = profile.username || 'aanya'
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col border-r border-line bg-[#f7f7f8] px-5 pb-4 pt-6 lg:flex">
+    <>
       <div className="flex items-center gap-2.5 px-1">
         <span className="size-5 rounded-[5px] bg-ink" />
         <span className="text-[15px] font-semibold">Creators.app</span>
@@ -84,6 +168,7 @@ export function Sidebar() {
               <NavLink
                 key={to}
                 to={to}
+                onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
                     'mb-1 flex h-10 items-center gap-3 rounded-lg border px-3 text-sm transition-colors',
@@ -134,6 +219,6 @@ export function Sidebar() {
           <ChevronsUpDown className="size-3.5 text-muted" />
         </button>
       </div>
-    </aside>
+    </>
   )
 }

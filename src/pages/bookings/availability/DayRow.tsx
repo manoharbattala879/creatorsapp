@@ -217,18 +217,22 @@ function CopyPopover({
   const ref = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<DayName[]>([])
 
-  useEffect(() => {
-    if (!open) return
-    setPicked([])
-    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && onClose()
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [open, onClose])
-
   const others = DAYS.filter((d) => d !== day)
   // days that already have exactly the same hours can't be selected ("already match")
   const matches = (d: DayName) => allHours[d].enabled && sameSlots(allHours[d].slots, hours.slots)
   const allMatch = others.every(matches)
+
+  // each time the popover opens, the weekdays that don't already match start out ticked (Mon → Tue–Fri)
+  useEffect(() => {
+    if (open) setPicked(DAYS.slice(0, 5).filter((d) => d !== day && !matches(d)))
+  }, [open]) // deliberately only on open, so editing hours behind the popover never resets the ticks
+
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && onClose()
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [open, onClose])
 
   return (
     <AnimatePresence>
@@ -261,7 +265,7 @@ function CopyPopover({
                     label={d}
                   />
                   {d}
-                  <span className="ml-auto text-[10px] text-muted">{same ? 'Same hours' : !allHours[d].enabled ? 'Off' : ''}</span>
+                  <span className="ml-auto text-[10px] text-muted">{same ? 'Same hours' : !allHours[d].enabled ? 'Turns it on' : ''}</span>
                 </label>
               )
             })}

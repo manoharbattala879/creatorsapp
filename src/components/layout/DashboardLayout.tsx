@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
-import { Sidebar } from './Sidebar'
+import { MobileNav, Sidebar } from './Sidebar'
 import { CallNotification } from './CallNotification'
 import { useAuth } from '../../store/authStore'
 import { useBookings } from '../../store/bookingsStore'
@@ -33,9 +33,12 @@ export default function DashboardLayout() {
   return (
     <div className="flex min-h-screen bg-white">
       <Sidebar />
-      <main className="min-w-0 flex-1">
-        <Outlet />
-      </main>
+      <div className="min-w-0 flex-1">
+        <MobileNav />
+        <main>
+          <Outlet />
+        </main>
+      </div>
       <CallNotification />
     </div>
   )

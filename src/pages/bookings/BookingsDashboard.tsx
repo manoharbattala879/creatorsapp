@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   CalendarDays,
@@ -39,6 +39,25 @@ export default function BookingsDashboard() {
   const [declining, setDeclining] = useState<CallRequest | null>(null)
   const [showCancelAll, setShowCancelAll] = useState(false)
   const [confirmCancel, setConfirmCancel] = useState(false)
+  const moreRef = useRef<HTMLButtonElement>(null) // the "⋯" button that toggles the menu
+  const cancelAllRef = useRef<HTMLDivElement>(null) // the revealed "Cancel all upcoming calls" button
+
+  // The menu closes on Escape or a click anywhere outside it. Paused while the confirm dialog is open,
+  // so Escape / clicks there only affect the dialog.
+  useEffect(() => {
+    if (!showCancelAll || confirmCancel) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowCancelAll(false)
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (!moreRef.current?.contains(t) && !cancelAllRef.current?.contains(t)) setShowCancelAll(false)
+    }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onDown)
+    }
+  }, [showCancelAll, confirmCancel])
 
   const accept = (r: CallRequest) => {
     acceptRequest(r.id)
@@ -111,7 +130,9 @@ export default function BookingsDashboard() {
                 right={
                   upcoming.length > 0 && (
                     <button
+                      ref={moreRef}
                       aria-label="More options"
+                      aria-expanded={showCancelAll}
                       onClick={() => setShowCancelAll((v) => !v)}
                       className="grid size-6 place-items-center rounded-md text-muted hover:bg-soft hover:text-ink"
                     >
@@ -131,9 +152,11 @@ export default function BookingsDashboard() {
                     className="overflow-hidden"
                   >
                     <div className="flex justify-center pt-5">
-                      <Button variant="danger" size="sm" onClick={() => setConfirmCancel(true)}>
-                        Cancel all upcoming calls
-                      </Button>
+                      <div ref={cancelAllRef}>
+                        <Button variant="danger" size="sm" onClick={() => setConfirmCancel(true)}>
+                          Cancel all upcoming calls
+                        </Button>
+                      </div>
                     </div>
                   </motion.div>
                 )}

@@ -12,6 +12,7 @@ import Website from './pages/onboarding/Website'
 import BookingsPage from './pages/bookings/BookingsPage'
 import AvailabilityPage from './pages/bookings/availability/AvailabilityPage'
 import ComingSoon from './pages/ComingSoon'
+import Home from './pages/Home'
 
 /**
  * Route map = the user flow, top to bottom.
@@ -27,6 +28,7 @@ import ComingSoon from './pages/ComingSoon'
  *    /onboarding/profile   3f  profile + photo
  *  /onboarding/website     3g  preview + customise
  *  DashboardLayout (guarded: needs login)
+ *    /home                 greeting + skeleton dashboard
  *    /bookings             intro OR calls dashboard
  *    /bookings/availability  availability editor
  */
@@ -51,9 +53,10 @@ const router = createBrowserRouter([
       {
         element: <DashboardLayout />,
         children: [
+          { path: 'home', element: <Home /> },
           { path: 'bookings', element: <BookingsPage /> },
           { path: 'bookings/availability', element: <AvailabilityPage /> },
-          ...['home', 'messages', 'analytics', 'brands', 'dm-automation', 'scheduling', 'wallet', 'learn'].map((path) => ({
+          ...['messages', 'analytics', 'brands', 'dm-automation', 'scheduling', 'wallet', 'learn'].map((path) => ({
             path,
             element: <ComingSoon />,
           })),

@@ -63,7 +63,7 @@ export function UnavailableModal({ open, onClose, onAdd, existing, booked }: Pro
   const conflicts = from && end ? booked.filter((c) => inRange(c.startsAt, from, end)) : []
 
   return (
-    <Modal open={open} onClose={close} className="w-[420px] p-6">
+    <Modal open={open} onClose={close} placement="top" className="w-[420px] p-6">
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-[15px] font-semibold">Add unavailable days</h2>
