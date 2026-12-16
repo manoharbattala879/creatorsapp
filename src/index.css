@@ -1,0 +1,61 @@
+/* ------------------------------------------------------------------
+   Global styles + design tokens.
+   Tailwind v4 reads the @theme block and generates utilities from it,
+   e.g. --color-ink  ->  bg-ink / text-ink / border-ink
+   Every colour/font in the UI comes from here, so a design change is
+   a one-line edit.
+------------------------------------------------------------------- */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/lora';
+@import 'lenis/dist/lenis.css';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --color-ink: #111111; /* primary text + primary buttons */
+  --color-body: #3f3f46; /* secondary text */
+  --color-muted: #8b8b93; /* captions, placeholders */
+  --color-line: #e6e6e9; /* borders / dividers */
+  --color-soft: #f4f4f5; /* subtle fills (chips, disabled) */
+  --color-canvas: #fafafa; /* page background */
+  --color-disabled: #d9d9dc; /* disabled button fill */
+
+  --color-brand: #5b2eff; /* purple used in website step */
+  --color-danger: #e5382f;
+  --color-danger-soft: #fdecea;
+  --color-success: #15803d;
+  --color-success-soft: #e7f6ec;
+  --color-warn: #b45309;
+  --color-warn-soft: #fff3e0;
+  --color-warn-line: #f6d9aa;
+}
+
+/* Base resets live in @layer base so Tailwind utilities (text-xs, font-medium...) can override them.
+   Un-layered CSS would always win over utilities. */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-canvas);
+  }
+  body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  ::selection {
+    background: #111;
+    color: #fff;
+  }
+}
